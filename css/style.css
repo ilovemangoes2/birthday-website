@@ -1,0 +1,923 @@
+/* ==========================================================================
+   style.css  —  HOW EVERYTHING LOOKS
+   --------------------------------------------------------------------------
+   Sections:
+     1. Settings (CSS variables)  ← tweak colours, sizes and speeds here
+     2. Page + laptop backdrop
+     3. The phone frame
+     4. Wallpaper
+     5. Status bar
+     6. Home screen layout
+     7. Clock widget
+     8. Weather widget
+     9. App icons + dock
+    10. Gesture bar
+    11. Intro animation
+    12. Mobile (real phone) layout
+    13. Reduced motion
+
+   HOW SIZES WORK INSIDE THE PHONE
+   The phone's text size is tied to the phone's WIDTH, so the whole screen
+   scales up or down together, like a picture. Inside the phone, "1em" is
+   about 16px on a normal-sized phone. So 2em ≈ 32px, 0.5em ≈ 8px, etc.
+   ========================================================================== */
+
+
+/* ---------- 1. SETTINGS ---------- */
+:root {
+  /* Fonts */
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+
+  /* Colours */
+  --page-bg: #060608;
+  --text: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.82);
+  --text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  /* Frosted-glass widgets */
+  --glass-bg: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-blur: 22px;
+
+  /* Phone frame (laptop view) */
+  --phone-height: 92vh;                     /* fallback for older browsers */
+  --phone-max-height: 880px;
+  --phone-bezel: #0a0a0c;
+  --phone-edge: #3b3d43;
+
+  /* App icons */
+  --icon-size: 3.55em;
+  --icon-radius: 31%;                       /* One UI "squircle" roundness */
+
+  /* Built-in wallpaper (used when no photo is supplied) */
+  --wallpaper-gradient:
+    radial-gradient(110% 70% at 90% 6%, rgba(255, 176, 160, 0.95) 0%, rgba(255, 176, 160, 0) 55%),
+    radial-gradient(90% 60% at 0% 38%, rgba(124, 118, 255, 0.95) 0%, rgba(124, 118, 255, 0) 62%),
+    radial-gradient(110% 70% at 80% 100%, rgba(255, 110, 170, 0.85) 0%, rgba(255, 110, 170, 0) 60%),
+    radial-gradient(70% 50% at 20% 85%, rgba(80, 200, 220, 0.55) 0%, rgba(80, 200, 220, 0) 60%),
+    linear-gradient(165deg, #2c2a72 0%, #4a3c9c 45%, #1a1742 100%);
+  --wallpaper-image: none;                  /* script.js sets this if the photo loads */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --intro-duration: 900ms;
+}
+
+@supports (height: 100dvh) {
+  :root { --phone-height: min(92dvh, var(--phone-max-height)); }
+}
+
+
+/* ---------- 2. PAGE + LAPTOP BACKDROP ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The soft glow behind the phone on a laptop */
+.backdrop {
+  position: fixed;
+  inset: -10%;
+  background: var(--wallpaper-image) center / cover no-repeat, var(--wallpaper-gradient);
+  filter: blur(70px) saturate(1.25) brightness(0.45);
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+
+/* ---------- 3. THE PHONE FRAME ---------- */
+.phone {
+  position: relative;
+  height: var(--phone-height);
+  aspect-ratio: 9 / 19.5;
+  padding: calc(var(--phone-height) * 0.0125);            /* black bezel */
+  border-radius: calc(var(--phone-height) * 0.068);
+  background: var(--phone-bezel);
+  box-shadow:
+    0 0 0 1.5px var(--phone-edge),                         /* metal edge */
+    0 0 0 3px #141518,
+    0 50px 90px rgba(0, 0, 0, 0.6),
+    0 12px 30px rgba(0, 0, 0, 0.45);
+  container-type: size;                                    /* lets the inside scale with the phone */
+}
+
+/* Side buttons (power + volume) */
+.phone::before,
+.phone::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #2b2d33, #4a4d55);
+}
+.phone::before { top: 22%; height: 11%; }                  /* volume */
+.phone::after  { top: 37%; height: 6%; }                   /* power  */
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--phone-height) * 0.056);
+  font-size: 4.1cqw;                                       /* 1em ≈ 16px on a 390px-wide phone */
+  isolation: isolate;
+}
+
+.punch-hole {
+  position: absolute;
+  top: 0.75em;
+  left: 50%;
+  width: 0.72em;
+  height: 0.72em;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #1c1f2a 0%, #000 60%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.05);
+  z-index: 50;
+}
+
+
+/* ---------- 4. WALLPAPER ---------- */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wallpaper-image) center / cover no-repeat, var(--wallpaper-gradient);
+}
+
+/* Slight darkening at top and bottom so white text is always readable */
+.wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 30%);
+}
+
+
+/* ---------- 5. STATUS BAR ---------- */
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.25em;
+  padding: 0 1.45em 0 1.6em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-shadow: var(--text-shadow);
+  z-index: 40;
+}
+
+.status-time {
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.status-icon {
+  display: block;
+  height: 0.9em;
+  width: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+.status-wifi   { width: 0.95em; }
+.status-signal { width: 0.9em; }
+.status-battery { height: 0.78em; width: 1.56em; margin-left: 0.05em; }
+
+.status-battery-text {
+  font-size: 0.78em;
+  font-weight: 600;
+  margin-left: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------- 6. HOME SCREEN LAYOUT ---------- */
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2.25em;          /* room for the status bar */
+  padding-bottom: 1.9em;        /* room for the gesture bar */
+}
+
+.home-spacer { flex: 1; }
+
+
+/* ---------- 7. CLOCK WIDGET ---------- */
+.clock-widget {
+  padding: 2.6em 1.7em 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+
+.clock-time {
+  font-size: 4.6em;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-ampm {
+  font-size: 1.05em;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.clock-date {
+  margin-top: 0.55em;
+  font-size: 0.98em;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+
+/* ---------- 8. WEATHER WIDGET ---------- */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: 0 0.5em 1.6em rgba(0, 0, 0, 0.12);
+}
+
+.weather-widget {
+  margin: 1.5em 1.15em 0;
+  padding: 1em 1.2em 1.05em;
+  border-radius: 1.65em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.weather-city {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 0.82em;
+  font-weight: 600;
+}
+.weather-pin { width: 1em; height: 1em; opacity: 0.9; }
+
+.weather-temp {
+  margin-top: 0.1em;
+  font-size: 2.7em;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.weather-detail {
+  display: flex;
+  gap: 0.6em;
+  font-size: 0.76em;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.weather-icon {
+  width: 4.6em;
+  height: 4.6em;
+  filter: drop-shadow(0 0.3em 0.6em rgba(0, 0, 0, 0.15));
+}
+.weather-icon svg { width: 100%; height: 100%; display: block; }
+
+
+/* ---------- 9. APP ICONS + DOCK ---------- */
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 1.25em;
+  padding: 0 0.9em;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.app-icon {
+  position: relative;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--icon-radius);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0.15em 0.45em rgba(0, 0, 0, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  transition: transform 260ms var(--ease-spring), filter 200ms ease;
+}
+
+/* Subtle top shine on each icon */
+.app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 45%);
+  pointer-events: none;
+}
+
+.app-icon svg {
+  width: 62%;
+  height: 62%;
+  display: block;
+}
+
+.app-label {
+  max-width: 100%;
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--text-shadow);
+}
+
+/* Press feedback (class added by script.js) */
+.app.is-pressed .app-icon {
+  transform: scale(0.88);
+  filter: brightness(0.88);
+  transition-duration: 120ms;
+}
+
+/* Keyboard focus ring, only when using Tab */
+.app:focus-visible .app-icon {
+  box-shadow: 0 0 0 0.18em rgba(255, 255, 255, 0.85);
+}
+
+/* Laptop hover: a tiny lift */
+@media (hover: hover) {
+  .app:hover .app-icon { filter: brightness(1.06); }
+}
+
+.page-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.45em;
+  margin: 1.35em 0 1.15em;
+}
+.page-dot {
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.page-dot.is-active { background: #fff; }
+
+/* The dock has no labels on One UI */
+.dock .app-label { display: none; }
+
+
+/* ---------- 10. GESTURE BAR ---------- */
+.nav-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+.nav-handle {
+  width: 7.4em;
+  height: 0.27em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+
+/* ---------- 11. INTRO ANIMATION ----------
+   Only runs when JavaScript is working (the "js" class),
+   so the page is never stuck invisible if a script fails.          */
+.js .phone   { opacity: 0; transform: translateY(24px) scale(0.98); }
+.js .home    { opacity: 0; transform: scale(1.08); }
+.js .wallpaper { transform: scale(1.12); }
+
+.js body.is-ready .phone {
+  opacity: 1;
+  transform: none;
+  /* height: so the phone grows smoothly when the browser goes fullscreen */
+  transition: opacity 700ms ease, transform 900ms var(--ease-out), height 450ms var(--ease-out);
+}
+.js body.is-ready .wallpaper {
+  transform: none;
+  transition: transform 1400ms var(--ease-out) 150ms;
+}
+.js body.is-ready .home {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms ease 350ms, transform var(--intro-duration) var(--ease-out) 350ms;
+}
+
+
+/* ==========================================================================
+   STAGE 2: THE CALL
+   ========================================================================== */
+
+/* Call settings (tweak here) */
+:root {
+  --pill-top: 2.55em;
+  --pill-side: 0.7em;
+  --pill-height: 4.3em;
+  --call-green: #22c55e;
+  --call-green-dark: #16a34a;
+  --call-red: #ff4b4b;
+  --call-red-dark: #e02e2e;
+}
+
+
+/* ---------- Round green / red buttons ---------- */
+.call-round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 220ms var(--ease-spring), filter 160ms ease;
+}
+.call-round svg { width: 46%; height: 46%; display: block; }
+.call-round:active { transform: scale(0.9); filter: brightness(0.9); }
+
+.call-round--answer  { background: linear-gradient(160deg, var(--call-green), var(--call-green-dark)); }
+.call-round--decline { background: linear-gradient(160deg, var(--call-red), var(--call-red-dark)); }
+.call-round--big { width: 4.5em; height: 4.5em; box-shadow: 0 0.5em 1.4em rgba(0, 0, 0, 0.3); }
+
+/* The hang-up icon is just the phone icon turned upside down */
+.icon-hangup { transform: rotate(135deg); }
+
+/* Phone icon wiggles while ringing */
+.is-ringing .icon-phone { animation: phoneWiggle 1.3s ease-in-out infinite; }
+@keyframes phoneWiggle {
+  0%, 50%, 100% { transform: rotate(0); }
+  5%, 15%, 25%  { transform: rotate(-14deg); }
+  10%, 20%, 30% { transform: rotate(14deg); }
+}
+
+/* Pulsing rings around the big answer button */
+.is-ringing #incomingAnswer::before,
+.is-ringing #incomingAnswer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.14em solid var(--call-green);
+  animation: ringPulse 2s ease-out infinite;
+  pointer-events: none;
+}
+.is-ringing #incomingAnswer::after { animation-delay: 1s; }
+@keyframes ringPulse {
+  from { transform: scale(1);   opacity: 0.7; }
+  to   { transform: scale(1.75); opacity: 0; }
+}
+
+
+/* ---------- Caller avatar ---------- */
+.call-avatar {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #8b97aa, #5d6879) center / cover no-repeat;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.call-avatar svg { width: 58%; height: 58%; color: rgba(255, 255, 255, 0.92); }
+.call-avatar.has-photo svg { display: none; }
+
+.call-avatar--small { width: 3.15em; height: 3.15em; }
+.call-avatar--large {
+  width: 7.6em;
+  height: 7.6em;
+  margin: 2.8em auto 0;
+  box-shadow: 0 1em 3em rgba(0, 0, 0, 0.3);
+}
+
+/* Soft ring pulsing out of the small avatar while it rings */
+.call-pill.is-ringing .call-avatar--small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  animation: avatarPulse 1.6s ease-out infinite;
+}
+@keyframes avatarPulse {
+  to { box-shadow: 0 0 0 0.6em rgba(34, 197, 94, 0); }
+}
+
+
+/* ---------- The compact pill ---------- */
+.call-pill {
+  position: absolute;
+  top: var(--pill-top);
+  left: var(--pill-side);
+  right: var(--pill-side);
+  height: var(--pill-height);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0 0.6em;
+  border-radius: calc(var(--pill-height) / 2);
+  background: rgba(20, 20, 24, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 0.7em 2em rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  outline: none;
+
+  /* hidden until it rings: tucked up behind the status bar */
+  opacity: 0;
+  transform: translateY(-130%) scale(0.92);
+  pointer-events: none;
+  transition: transform 560ms var(--ease-spring), opacity 260ms ease;
+}
+.call-pill.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* Tiny "vibrate" buzz every couple of seconds while ringing */
+.call-pill.is-visible.is-ringing { animation: pillBuzz 2.6s linear infinite 700ms; }
+@keyframes pillBuzz {
+  0%, 22%, 100% { translate: 0 0; }
+  2%, 6%, 10%, 14%, 18% { translate: -0.12em 0; }
+  4%, 8%, 12%, 16%, 20% { translate: 0.12em 0; }
+}
+.call-pill:focus-visible { box-shadow: 0 0 0 0.15em rgba(255, 255, 255, 0.8); }
+
+.call-pill-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+}
+.call-pill-name {
+  font-size: 0.95em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.call-pill-sub {
+  font-size: 0.74em;
+  color: rgba(255, 255, 255, 0.6);
+}
+.call-pill-answer { width: 3.15em; height: 3.15em; flex: none; }
+
+
+/* ---------- Full-screen call screens (shared) ---------- */
+.call-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;                         /* under the status bar, like a real phone */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5.6em 1.6em 3.4em;
+  overflow: hidden;
+  text-align: center;
+
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.97);
+  clip-path: inset(0 0 0 0 round 0);
+  transition: opacity 320ms ease, transform 420ms var(--ease-out), visibility 0s linear 420ms;
+}
+.call-screen.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 220ms ease, transform 420ms var(--ease-out), clip-path 640ms var(--ease-out), visibility 0s;
+}
+/* Starting shape when a screen "grows" out of the pill */
+.call-screen.at-pill {
+  clip-path: inset(var(--pill-top) var(--pill-side) calc(100% - var(--pill-top) - var(--pill-height)) var(--pill-side) round calc(var(--pill-height) / 2));
+  transform: none;
+  opacity: 1;
+}
+.no-anim, .no-anim * { transition: none !important; }
+
+/* Background of each call screen */
+.call-bg {
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background: var(--wallpaper-image) center / cover no-repeat, var(--wallpaper-gradient);
+  filter: blur(30px) brightness(0.5) saturate(1.2);
+}
+.call-bg--dark {
+  filter: blur(40px) brightness(0.16) saturate(1.1);
+}
+
+/* Content rises in a little after the screen opens */
+.call-screen.is-open .rise {
+  animation: riseIn 600ms var(--ease-out) both;
+  animation-delay: calc(140ms + var(--d, 0) * 60ms);
+}
+/* (uses "translate" rather than "transform" so buttons can still squish when pressed) */
+@keyframes riseIn {
+  from { opacity: 0; translate: 0 1.2em; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.call-label {
+  font-size: 0.85em;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+.call-big-name {
+  margin-top: 0.25em;
+  font-size: 2.05em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.call-detail {
+  margin-top: 0.35em;
+  font-size: 0.88em;
+  color: rgba(255, 255, 255, 0.65);
+}
+.call-detail:empty { display: none; }
+
+
+/* ---------- Incoming screen ---------- */
+.call-incoming-actions {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1.4em 1.4em;
+}
+
+
+/* ---------- Active (in-call) screen ---------- */
+.call-timer {
+  margin-top: 0.55em;
+  font-size: 0.95em;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.call-active.is-ended .call-timer { color: var(--call-red); }
+
+.call-controls {
+  margin-top: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 1.3em;
+}
+.call-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.call-control > span:last-child { font-size: 0.72em; color: rgba(255, 255, 255, 0.75); }
+.call-control-icon {
+  width: 3.5em;
+  height: 3.5em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  transition: transform 200ms var(--ease-spring), background 160ms ease;
+}
+.call-control-icon svg { width: 44%; height: 44%; }
+.call-control:active .call-control-icon { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
+
+.call-end { margin-top: 2.2em; flex: none; }
+.call-active.is-ended .call-end { opacity: 0.4; pointer-events: none; }
+
+
+/* ==========================================================================
+   STAGE 3: THE VIDEO
+   ========================================================================== */
+
+/* Black layer inside the phone, used while the phone turns sideways */
+.screen-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.screen-blackout.is-on { opacity: 1; }
+
+/* The full-window video layer */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  opacity: 0;                      /* invisible (but the video can still play sound) */
+  pointer-events: none;
+  cursor: none;                    /* hide the mouse pointer while watching */
+  transform-origin: top left;
+  overflow: hidden;
+  border-radius: 0;
+  font-family: var(--font-ui);
+  color: #fff;
+}
+.stage.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.stage.show-controls { cursor: default; }
+
+.stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;             /* whole video visible, never cropped */
+  background: #000;
+  opacity: 0;
+  transition: opacity 360ms ease;
+  will-change: opacity;
+}
+.stage.show-video video { opacity: 1; }
+
+/* Green call chip (top-left) */
+.stage-chip {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 10px;
+  border-radius: 999px;
+  background: var(--call-green);
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 500ms ease 400ms, transform 500ms var(--ease-out) 400ms;
+}
+.stage-chip svg { width: 1.05em; height: 1.05em; }
+.stage.show-video .stage-chip { opacity: 1; transform: none; }
+
+/* End button (appears on mouse move / tap) */
+.stage-end {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  translate: -50% 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  transition: opacity 250ms ease, transform 300ms var(--ease-spring);
+}
+.stage.show-controls .stage-end { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Rotate-your-phone prompt (phones only) */
+.rotate-prompt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.rotate-prompt.is-visible { opacity: 1; pointer-events: auto; }
+.rotate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 26px;
+  border-radius: 26px;
+  background: rgba(24, 24, 28, 0.78);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  text-align: center;
+}
+.rotate-phone { width: 56px; height: 56px; animation: rotateHint 2.2s var(--ease-out) infinite; }
+@keyframes rotateHint {
+  0%, 25%  { transform: rotate(0); }
+  55%, 85% { transform: rotate(-90deg); }
+  100%     { transform: rotate(0); }
+}
+.rotate-title { font-size: 17px; font-weight: 600; }
+.rotate-sub { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+
+/* Call Replay icon pops in */
+.app.is-new { animation: appPop 700ms var(--ease-spring) both; }
+@keyframes appPop {
+  from { opacity: 0; scale: 0.3; }
+  to   { opacity: 1; scale: 1; }
+}
+
+
+/* ---------- 12. MOBILE (REAL PHONE) LAYOUT ----------
+   On an actual phone held upright, drop the fake frame and fill the screen.
+   Only once she has PICKED UP the phone from the table (body[data-scene="held"]);
+   while it lies on the table it keeps its frame so it looks like an object.   */
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-scene="held"] .phone {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body[data-scene="held"] .phone::before,
+  body[data-scene="held"] .phone::after,
+  body[data-scene="held"] .punch-hole,
+  .backdrop { display: none; }
+
+  body[data-scene="held"] .screen { border-radius: 0; }
+
+  /* Keep clear of the real phone's notch / status area */
+  body[data-scene="held"] .status-bar { padding-top: env(safe-area-inset-top); height: calc(2.25em + env(safe-area-inset-top)); }
+  body[data-scene="held"] .home { padding-top: calc(2.25em + env(safe-area-inset-top)); padding-bottom: calc(1.9em + env(safe-area-inset-bottom)); }
+  body[data-scene="held"] .screen { --pill-top: calc(2.55em + env(safe-area-inset-top)); }
+}
+
+
+/* ---------- 13. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

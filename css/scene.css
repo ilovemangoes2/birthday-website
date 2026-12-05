@@ -1,0 +1,724 @@
+/* ==========================================================================
+   scene.css  —  THE ROMANTIC TABLE SCENE AND THE 3D PHONE (body, case, camera)
+   --------------------------------------------------------------------------
+   Look & feel inspired by "roses are red", a layout by itinerae (itinerae.org)
+   with pixels by foollovers (foollovers.com). Only the mood is borrowed:
+   colours, lace, pixel touches. Every graphic here is drawn from scratch in
+   CSS/SVG, and no images or code from that layout are used.
+   (If you ever add their lace/flower images, their credit line must be shown.)
+
+   Sections:
+     1. Settings (colours, tilt, sizes)
+     2. Background
+     3. Lace strips, pixel decorations, text
+     4. The table: doily + petals
+     5. The phone as a real 3D object (lying, flipping, held)
+     6. The sides (chassis): metal frame, case edge, buttons
+     7. The back case: satin texture, gold trim, raised camera
+     8. Shadow, light leak + buzz
+     9. Click area + hints
+    10. Phones (small screens)
+   ========================================================================== */
+
+
+/* ---------- 1. SETTINGS ---------- */
+:root {
+  --page-bg: #0b0405;                 /* replaces the plain black page colour */
+
+  --scene-bg: #0b0405;                /* almost black */
+  --scene-wine: #2b0201;              /* deep burgundy */
+  --scene-burgundy: #5c0f0e;
+  --scene-crimson: #8d2524;           /* muted red text */
+  --scene-red: #ae4442;
+  --scene-rose: #e8807e;              /* soft pinkish-red headings */
+  --scene-blush: #f2b8b5;
+  --scene-lace: #d98a8f;              /* dusty rose lace */
+
+  --lace-height: 30px;
+  --scene-hint-offset-y: 23px;       /* positive = lower text, negative = higher text */
+  --scene-hint-gap: clamp(6px, 1.1vh, 14px);   /* space between the phone's shadow and the text */
+  --phone-reach: 0.475;             /* how far below the centre the phone + shadow reach, in phone heights
+                                       (scene.js measures the exact value; this is just the starting guess) */
+
+  /* How the phone lies on the table: table tilt, slight turn, size, a little off-centre */
+  --table-tilt: 24deg;
+  --lie-transform: translate3d(1.8vw, 1.2vh, 0) rotateX(var(--table-tilt)) rotateZ(-6deg) scale(0.8);
+
+  /* Phone body + case (all measured from the phone's height) */
+  --case-rim: calc(var(--phone-height) * 0.0125);                  /* metal lip around the screen */
+  --thick: calc(var(--phone-height) * 0.047);                      /* how thick the phone is */
+  --case-w: calc(var(--phone-height) * 9 / 19.5 + var(--case-rim) * 2);
+  --case-h: calc(var(--phone-height) + var(--case-rim) * 2);
+  --case-r: calc(var(--phone-height) * 0.068 + var(--case-rim));   /* corner roundness */
+  --bump: calc(var(--phone-height) * 0.012);                       /* how far the lenses stick out */
+
+  /* Muted champagne / rose-gold metal */
+  --metal-light: #e3c7a3;
+  --metal-mid: #b48d6e;
+  --metal-dark: #7d5a48;
+
+  /* Pixel-art size: one "pixel" of the little roses/hearts */
+  --pix: clamp(3px, 0.3vw, 5px);
+}
+
+
+/* ---------- 2. BACKGROUND ---------- */
+
+/* The old blurred-wallpaper glow is replaced by this scene */
+.backdrop { display: none; }
+
+/* The doily and petals reach past the window edges. "clip" makes sure the page
+   can never be scrolled by accident (e.g. when a button gets focus), which
+   would push the phone off-centre. ("hidden" is the fallback for old browsers.) */
+body {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    /* warm lamplight pooling on the table under the phone */
+    radial-gradient(ellipse 50% 58% at 52% 56%, rgba(130, 24, 34, 0.42) 0%, rgba(70, 8, 14, 0.28) 45%, rgba(0, 0, 0, 0) 78%),
+    /* dark corners */
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.65) 100%),
+    /* very faint dotted velvet */
+    radial-gradient(rgba(232, 128, 126, 0.05) 1px, transparent 1.6px) 0 0 / 22px 22px,
+    /* grain */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .18  0 0 0 0 .2  0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("../assets/images/scene-background.jpg") center / cover no-repeat,
+    var(--scene-bg);
+}
+
+/* Everything in the scene fades in with the page */
+.js .scene,
+.js .desk { opacity: 0; }
+.js body.is-ready .scene,
+.js body.is-ready.scene-ready .desk { opacity: 1; transition: opacity 1200ms ease; }
+
+
+/* ---------- 3. LACE STRIPS, PIXEL DECORATIONS, TEXT ---------- */
+.scene-lace {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--lace-height);
+  opacity: 0.6;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='30' viewBox='0 0 48 30'><g fill='none' stroke='%23d98a8f' stroke-width='1'><path d='M0 1.5H48M0 6.5H48'/><circle cx='6' cy='4' r='1'/><circle cx='18' cy='4' r='1'/><circle cx='30' cy='4' r='1'/><circle cx='42' cy='4' r='1'/><path d='M0 9H48'/><path d='M0 9A12 12 0 0 0 24 9A12 12 0 0 0 48 9' fill='%23d98a8f' fill-opacity='.08'/><path d='M3.5 9A8.5 8.5 0 0 0 20.5 9M27.5 9A8.5 8.5 0 0 0 44.5 9'/><circle cx='12' cy='12.5' r='2.4'/><circle cx='36' cy='12.5' r='2.4'/><path d='M12 15.6V18.6M9.8 14.6 7.6 17M14.2 14.6 16.4 17M36 15.6V18.6M33.8 14.6 31.6 17M38.2 14.6 40.4 17'/></g><g fill='%23d98a8f'><circle cx='12' cy='22.4' r='1'/><circle cx='36' cy='22.4' r='1'/><circle cx='24' cy='10.6' r='.8'/><circle cx='0' cy='10.6' r='.8'/><circle cx='48' cy='10.6' r='.8'/></g></svg>") 0 0 / auto 100% repeat-x;
+}
+.scene-lace--top { top: 0; }
+.scene-lace--bottom { bottom: 0; transform: scaleY(-1); }
+
+.scene-decor { position: absolute; inset: 0; }
+
+/* One little pixel-art drawing (rose, heart, sparkle, flower) */
+.px {
+  position: absolute;
+  width: calc(var(--cols) * var(--pix) * var(--big, 1));
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  opacity: 0.9;
+}
+.px svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.px--twinkle { animation: pxTwinkle 3.2s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.px--float   { animation: pxFloat 6s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+
+@keyframes pxTwinkle {
+  0%, 100% { opacity: 0.15; scale: 0.7; }
+  50%      { opacity: 1;    scale: 1; }
+}
+@keyframes pxFloat {
+  0%, 100% { translate: -50% -50%; }
+  50%      { translate: -50% calc(-50% - 5px); }
+}
+
+.scene-title {
+  position: absolute;
+  top: calc(var(--lace-height) + 3.2vh);
+  left: 4.5vw;
+}
+.scene-title-main {
+  font-family: "Pixelify Sans", "VT323", monospace;
+  font-size: clamp(22px, 2.3vw, 34px);
+  color: var(--scene-rose);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 4px #000, 0 0 16px rgba(232, 128, 126, 0.35);
+}
+.scene-title-sub {
+  margin-top: 0.3em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(14px, 1.2vw, 18px);
+  color: var(--scene-red);
+  letter-spacing: 0.02em;
+}
+
+.scene-footer {
+  position: absolute;
+  right: 4.5vw;
+  bottom: calc(var(--lace-height) + 2.6vh);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(13px, 1vw, 16px);
+  color: var(--scene-crimson);
+}
+
+.scene-title-main:empty,
+.scene-title-sub:empty,
+.scene-footer:empty { display: none; }
+
+
+/* ---------- 4. THE TABLE: DOILY + PETALS ---------- */
+.desk {
+  position: relative;
+  z-index: 1;
+  perspective: 1700px;
+  perspective-origin: 50% 42%;
+}
+
+/* An invisible point at the centre of the table, tilted like the tabletop */
+.table {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate3d(0.6vw, 2vh, 0) rotateX(var(--table-tilt));
+  pointer-events: none;
+}
+
+.doily {
+  position: absolute;
+  width: calc(var(--phone-height) * 1.18);
+  aspect-ratio: 1;
+  left: calc(var(--phone-height) * -0.04);
+  top: calc(var(--phone-height) * 0.02);
+  translate: -50% -50%;
+  rotate: 14deg;
+  opacity: 0.55;
+}
+.doily svg { width: 100%; height: 100%; display: block; }
+
+.petal {
+  position: absolute;
+  width: calc(var(--phone-height) * 0.05 * var(--s, 1));
+  translate: -50% -50%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+}
+.petal svg { display: block; width: 100%; height: auto; }
+
+
+/* ---------- 5. THE PHONE AS A REAL 3D OBJECT ----------
+   The phone is built from separate 3D layers:
+     front  = the Samsung screen (pushed forward by half the thickness)
+     back   = the satin case (pushed backward by half the thickness)
+     chassis= side walls all the way round (built by scene.js), so the
+              thickness is real geometry you can see when it turns
+   Everything sits in one 3D space (transform-style: preserve-3d).          */
+.handset,
+.handset-buzz,
+.handset-flip {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* Lying on the table: every state except "held" */
+body[data-scene="facedown"]   .handset,
+body[data-scene="flipping"]   .handset,
+body[data-scene="faceup"]     .handset,
+body[data-scene="lifting"]    .handset,
+body[data-scene="lowering"]   .handset,
+body[data-scene="unflipping"] .handset {
+  transform: var(--lie-transform);
+}
+
+/* Face-down: turned over so we see the case */
+body[data-scene="facedown"]   .handset-flip { rotate: y 180deg; }
+body[data-scene="faceup"]     .handset-flip,
+body[data-scene="lifting"]    .handset-flip,
+body[data-scene="lowering"]   .handset-flip { rotate: y 0deg; }
+
+/* The flip is TWO independent animations running together:
+   - flipTurn*: one single, continuous 180° turn with one smooth easing curve
+     (no in-between stops, so the speed never drops or jumps mid-turn)
+   - flipLift: the phone rises a little off the table and settles back
+   Because they animate different properties (rotate / translate), the lift
+   can never interrupt the turn. Duration comes from config.js (scene.flipMs). */
+body[data-scene="flipping"] .handset-flip {
+  animation:
+    flipTurnUp var(--flip-ms, 1100ms) cubic-bezier(0.42, 0, 0.3, 1) both,
+    flipLift   var(--flip-ms, 1100ms) linear both;
+}
+body[data-scene="unflipping"] .handset-flip {
+  animation:
+    flipTurnDown var(--flip-ms, 1100ms) cubic-bezier(0.42, 0, 0.3, 1) both,
+    flipLift     var(--flip-ms, 1100ms) linear both;
+}
+@keyframes flipTurnUp   { from { rotate: y 180deg; } to { rotate: y 0deg; } }
+@keyframes flipTurnDown { from { rotate: y 0deg; }   to { rotate: y 180deg; } }
+@keyframes flipLift {
+  0%   { translate: 0 0 0;     animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }  /* rising, slowing */
+  50%  { translate: 0 0 130px; animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34); }  /* falling, speeding up */
+  100% { translate: 0 0 0; }
+}
+
+/* Picked up: back to exactly the old upright phone, nothing 3D left over */
+body[data-scene="held"] .handset,
+body[data-scene="held"] .handset-buzz,
+body[data-scene="held"] .handset-flip {
+  transform: none;
+  rotate: none;
+  translate: none;
+  transform-style: flat;
+}
+/* ...and the hidden 3D parts are switched off */
+body[data-scene="held"] .phone-back,
+body[data-scene="held"] .case-embroidery,
+body[data-scene="held"] .case-trim,
+body[data-scene="held"] .case-camera,
+body[data-scene="held"] .chassis,
+body[data-scene="held"] .handset-shadow { visibility: hidden; }
+
+/* FRONT: the existing Samsung phone, pushed forward by half the thickness */
+.handset-flip > .phone {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  translate: 0 0 calc(var(--thick) / 2);
+  /* thin champagne-gold metal lip around the black bezel */
+  box-shadow:
+    0 0 0 1.5px var(--phone-edge),
+    0 0 0 calc(var(--case-rim) - 1px) var(--metal-mid),
+    0 0 0 var(--case-rim) var(--metal-light),
+    0 50px 90px rgba(0, 0, 0, 0.6),
+    0 12px 30px rgba(0, 0, 0, 0.45);
+}
+body[data-scene="held"] .handset-flip > .phone {
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+  translate: none;
+}
+/* On the table the real shadow is a separate layer, so no drop shadow here */
+body:not([data-scene="held"]) .handset-flip > .phone {
+  box-shadow:
+    0 0 0 1.5px var(--phone-edge),
+    0 0 0 calc(var(--case-rim) - 1px) var(--metal-mid),
+    0 0 0 var(--case-rim) var(--metal-light);
+}
+/* The old flat side buttons: only when held (on the table the 3D ones are used) */
+.handset-flip > .phone::before,
+.handset-flip > .phone::after {
+  right: calc(var(--case-rim) * -1 - 1px);
+  background: linear-gradient(90deg, var(--metal-dark), var(--metal-light));
+}
+body:not([data-scene="held"]) .handset-flip > .phone::before,
+body:not([data-scene="held"]) .handset-flip > .phone::after { display: none; }
+
+
+/* ---------- 6. THE SIDES (chassis) ----------
+   scene.js places one flat panel per straight side plus 6 small panels
+   round each corner. Each panel stands at a right angle to the screen.
+   Across its depth it shows: metal frame (front) → gold seam → case (back). */
+.chassis {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.wall {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--thick);
+  height: var(--len);
+  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z, 0px)) rotateZ(var(--a)) rotateY(90deg);
+  background:
+    linear-gradient(rgba(10, 0, 4, var(--shade, 0)), rgba(10, 0, 4, var(--shade, 0))),
+    linear-gradient(to right,
+      #f6e6cc 0%,  var(--metal-light) 5%,  var(--metal-mid) 20%,
+      #ead2b0 34%, var(--metal-mid) 46%,   var(--metal-dark) 56%,
+      #2a0d0d 57.5%, #e4c287 59%, #f3dca6 60%, #3a0910 61.5%,
+      #6a1420 68%, #520e19 84%, #2a050b 100%);
+}
+/* Volume + power keys: raised a little off the right-hand wall */
+.wall--button {
+  width: calc(var(--thick) * 0.34);
+  border-radius: 2px;
+  background:
+    linear-gradient(rgba(10, 0, 4, var(--shade, 0)), rgba(10, 0, 4, var(--shade, 0))),
+    linear-gradient(to right, #f3e1c4, var(--metal-light) 30%, var(--metal-mid) 70%, var(--metal-dark));
+  box-shadow: 0 0 0 0.5px rgba(40, 10, 10, 0.55);
+}
+
+
+/* ---------- 7. THE BACK CASE ---------- */
+
+/* The case is two independent textures, each on its own 3D layer:
+     1. .phone-back       assets/images/case-fabric.jpg       embossed burgundy satin
+     2. .case-embroidery  assets/images/case-embroidery.webp  gold embroidery + stones
+   (their editable sources are the .svg files next to them)                */
+.phone-back {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  border-radius: var(--case-r);
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+  background:
+    url("../assets/images/case-fabric.jpg") center / 100% 100% no-repeat,
+    linear-gradient(160deg, #5c0a15 0%, #440610 50%, #230208 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 205, 0.10),
+    inset 0 0 calc(var(--phone-height) * 0.03) rgba(8, 0, 3, 0.55);
+}
+/* Satin sheen that sits over the texture */
+.phone-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(118deg, rgba(255, 220, 228, 0.13) 0%, rgba(255, 220, 228, 0) 26%),
+    linear-gradient(118deg, rgba(255, 180, 195, 0) 55%, rgba(255, 180, 195, 0.07) 66%, rgba(255, 180, 195, 0) 78%);
+  pointer-events: none;
+}
+
+/* Embroidery + stones: its own layer, sitting just on top of the fabric.
+   Tip: add e.g. "opacity: 0.85" or "filter: brightness(0.9)" here to tune it. */
+.case-embroidery {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  border-radius: var(--case-r);
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2 + 0.3px));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: url("../assets/images/case-embroidery.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Fine stitched seam just inside the case edge: its own layer, raised slightly */
+.case-trim {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2 + 0.6px));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.case-trim::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--case-w) * 0.022);
+  border-radius: calc(var(--case-r) - var(--case-w) * 0.022);
+  border: max(1px, calc(var(--phone-height) * 0.0016)) dashed rgba(196, 164, 112, 0.38);
+}
+
+/* Camera module: lenses are little raised cylinders (built by scene.js) */
+.case-camera {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2 + 0.4px));
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.lens {
+  position: absolute;
+  left: calc(var(--case-w) * var(--l) / 100);
+  top: calc(var(--case-w) * var(--t) / 100);
+  width: calc(var(--case-w) * var(--s) / 100);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+.lens > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateZ(calc(var(--bump) * var(--k)));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* gold ring where the lens meets the case */
+.lens > .lens-bezel {
+  inset: -9%;
+  background: radial-gradient(circle, #6e4c20 0 62%, #f2dca6 66%, #c89c55 76%, #8a6428 88%, #5a3c14 96%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+/* the sides of the lens barrel */
+.lens > .lens-wall {
+  background: radial-gradient(circle, #141015 0 86%, #4a4046 92%, #2a2328 100%);
+}
+/* the glass on top */
+.lens > .lens-glass {
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.55) 0 5%, transparent 6%),
+    radial-gradient(circle at 38% 34%, rgba(170, 160, 255, 0.5) 0 9%, transparent 10%),
+    radial-gradient(circle at 50% 50%, #07070c 0 36%, #1d1a26 37% 48%, #0a0a10 49% 62%, #2e2a34 63% 72%, #111015 73%);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--phone-height) * 0.0022)) #c9a27e;
+}
+.lens.flash > .lens-glass {
+  background: radial-gradient(circle at 40% 38%, #fffaf0 0 30%, #e6d6b8 60%, #b8a27e 100%);
+  box-shadow: inset 0 0 0 1px #c9a27e;
+}
+
+
+/* ---------- 8. SHADOW, LIGHT LEAK + BUZZ ----------
+   These react to the call by themselves: the call code marks the screen
+   with data-call="ringing", and the CSS below simply watches for it.       */
+
+/* Shadow on the table: ONE dedicated layer under the phone, with two parts:
+     .shadow-ambient  soft, diffused shade spreading just beyond the phone
+     .shadow-contact  darker, tighter shade right at the edges where it touches
+   Both follow the phone's shape, tilt and position because they live inside it.
+   Tinted wine-dark rather than pure black so it sits naturally on the burgundy table. */
+.handset-shadow {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  border-radius: var(--case-r);
+  transform: translate3d(0, 0, calc(var(--thick) / -2 - 3px));
+  pointer-events: none;
+}
+.shadow-ambient,
+.shadow-contact {
+  position: absolute;
+  pointer-events: none;
+}
+.shadow-ambient {
+  /* light comes from the top-left, so the soft shade leans a little to the right */
+  inset: calc(var(--phone-height) * -0.012);
+  border-radius: calc(var(--case-r) + var(--phone-height) * 0.012);
+  background: rgba(20, 2, 8, 0.72);
+  filter: blur(calc(var(--phone-height) * 0.026));
+  translate: 1.6% 0.3%;
+}
+.shadow-contact {
+  /* a thin, dark line hugging the edges, where the case actually meets the table */
+  inset: calc(var(--phone-height) * -0.002);
+  border-radius: var(--case-r);
+  background: rgba(6, 0, 3, 0.92);
+  filter: blur(calc(var(--phone-height) * 0.004));
+  translate: 0.25% 0.1%;
+}
+
+/* Vibrating: the contact shade flickers a touch with each buzz (same rhythm as tableBuzz) */
+body[data-scene="facedown"]:has(#screen[data-call="ringing"]) .shadow-contact,
+body[data-scene="faceup"]:has(#screen[data-call="ringing"]) .shadow-contact { animation: shadowBuzzContact 2.6s linear infinite; }
+body[data-scene="facedown"]:has(#screen[data-call="ringing"]) .shadow-ambient,
+body[data-scene="faceup"]:has(#screen[data-call="ringing"]) .shadow-ambient { animation: shadowBuzzAmbient 2.6s linear infinite; }
+@keyframes shadowBuzzContact {
+  0%, 24%, 100% { opacity: 1; scale: 1; }
+  4%, 12%, 20%  { opacity: 0.82; scale: 1.004; }
+  8%, 16%       { opacity: 0.94; scale: 0.998; }
+}
+@keyframes shadowBuzzAmbient {
+  0%, 24%, 100% { opacity: 1; }
+  6%, 14%       { opacity: 0.9; }
+  10%, 18%      { opacity: 0.97; }
+}
+
+/* Turning over: it lifts off the table a little, so the shade softens and comes back */
+body[data-scene="flipping"]   .shadow-contact,
+body[data-scene="unflipping"] .shadow-contact { animation: shadowFlipContact var(--flip-ms, 1100ms) ease-in-out both; }
+body[data-scene="flipping"]   .shadow-ambient,
+body[data-scene="unflipping"] .shadow-ambient { animation: shadowFlipAmbient var(--flip-ms, 1100ms) ease-in-out both; }
+@keyframes shadowFlipContact {
+  0%, 100% { opacity: 1; }
+  45%, 55% { opacity: 0.12; }
+}
+@keyframes shadowFlipAmbient {
+  0%, 100% { opacity: 1; scale: 1; filter: blur(calc(var(--phone-height) * 0.026)); }
+  50%      { opacity: 0.6; scale: 1.07; filter: blur(calc(var(--phone-height) * 0.045)); }
+}
+
+/* Picking up: contact shade goes first, the soft shade broadens, softens and fades */
+body[data-scene="lifting"] .shadow-contact { animation: shadowContactAway var(--pick-up-ms, 950ms) ease-out both; }
+body[data-scene="lifting"] .shadow-ambient { animation: shadowAmbientAway var(--pick-up-ms, 950ms) ease-out both; }
+/* Putting down: the same, in reverse, settling back to rest */
+body[data-scene="lowering"] .shadow-contact { animation: shadowContactAway var(--put-down-ms, 800ms) ease-in reverse both; }
+body[data-scene="lowering"] .shadow-ambient { animation: shadowAmbientAway var(--put-down-ms, 800ms) ease-in reverse both; }
+@keyframes shadowContactAway {
+  0%        { opacity: 1; }
+  35%, 100% { opacity: 0; }
+}
+@keyframes shadowAmbientAway {
+  0%   { opacity: 1; scale: 1;    filter: blur(calc(var(--phone-height) * 0.026)); }
+  100% { opacity: 0; scale: 1.2;  filter: blur(calc(var(--phone-height) * 0.06)); }
+}
+
+.handset-glow {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1);
+  border-radius: var(--case-r);
+  transform: translateZ(calc(var(--thick) / -2 - 1px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+  box-shadow:
+    0 0 calc(var(--phone-height) * 0.02) calc(var(--phone-height) * 0.006) rgba(255, 232, 238, 0.85),
+    0 calc(var(--phone-height) * 0.025) calc(var(--phone-height) * 0.07) calc(var(--phone-height) * 0.012) rgba(255, 175, 195, 0.55),
+    0 0 calc(var(--phone-height) * 0.18) calc(var(--phone-height) * 0.02) rgba(232, 128, 126, 0.28);
+}
+
+/* Ringing face-down: the light leaks out around the edges in pulses */
+body[data-scene="facedown"]:has(#screen[data-call="ringing"]) .handset-glow {
+  animation: glowPulse 2.6s ease-in-out infinite;
+}
+/* Once it's turned towards her the leak goes out: the screen is simply lit, no glow around it */
+body[data-scene="faceup"] .handset-glow { opacity: 0; }
+body[data-scene="flipping"]   .handset-glow,
+body[data-scene="unflipping"] .handset-glow,
+body[data-scene="lifting"]    .handset-glow,
+body[data-scene="lowering"]   .handset-glow { opacity: 0; transition-duration: 200ms; }
+
+@keyframes glowPulse {
+  0%   { opacity: 0.35; }
+  12%  { opacity: 1; }
+  30%  { opacity: 0.85; }
+  60%  { opacity: 0.4; }
+  100% { opacity: 0.35; }
+}
+
+/* The phone buzzes on the table while the call is ringing */
+body[data-scene="facedown"]:has(#screen[data-call="ringing"]) .handset-buzz,
+body[data-scene="faceup"]:has(#screen[data-call="ringing"]) .handset-buzz {
+  animation: tableBuzz 2.6s linear infinite;
+}
+@keyframes tableBuzz {
+  0%, 24%, 100% { translate: 0 0; }
+  2%, 6%, 10%, 14%, 18%, 22% { translate: calc(var(--phone-height) * -0.003) 0; }
+  4%, 8%, 12%, 16%, 20%      { translate: calc(var(--phone-height) * 0.003) 0; }
+}
+
+
+/* ---------- 9. CLICK AREA + HINTS ---------- */
+.handset-hit {
+  position: absolute;
+  inset: calc(var(--case-rim) * -1 - 10px);
+  border: 0;
+  border-radius: calc(var(--phone-height) * 0.075);
+  background: transparent;
+  cursor: pointer;
+  transform: translateZ(calc(var(--thick) / 2 + 6px));
+  -webkit-tap-highlight-color: transparent;
+}
+.handset-hit:focus-visible { outline: 2px dashed var(--scene-rose); outline-offset: 6px; }
+body[data-scene="flipping"]   .handset-hit,
+body[data-scene="unflipping"] .handset-hit,
+body[data-scene="lifting"]    .handset-hit,
+body[data-scene="lowering"]   .handset-hit { pointer-events: none; }
+body[data-scene="held"]       .handset-hit { display: none; }
+
+/* Hovering over the phone lifts it a tiny bit */
+.handset-flip { transition: scale 300ms var(--ease-out); }
+body[data-scene="facedown"] .handset-buzz:has(.handset-hit:hover) .handset-flip,
+body[data-scene="faceup"]   .handset-buzz:has(.handset-hit:hover) .handset-flip { scale: 1.015; }
+
+/* Screen-reader-only status line (announces each move) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The hint is its own layer ABOVE the phone (z-index 3), so the phone can never cover it.
+   Its position is pure CSS, relative to the scene:
+     50% (centre of the scene, where the phone sits)
+     + phone height × --phone-reach (how far down the phone + shadow reach; scene.js measures it)
+     + --scene-hint-gap + your --scene-hint-offset-y
+   ...but never lower than the top of the bottom lace border.
+   Because it's all relative to the phone's size, entering/leaving fullscreen or
+   resizing the window keeps it in the same place relative to the phone.
+   Font, size and colour are unchanged. */
+.scene-hint {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: min(
+    calc(50% + var(--phone-height) * var(--phone-reach) + var(--scene-hint-gap) - 0.15em + var(--scene-hint-offset-y)),
+    calc(100% - var(--lace-height) * 0.75 - 4px - 1.08em - 1.2em * (var(--hint-lines, 1) - 1))
+  );
+  height: 1.2em;
+  line-height: 1.2;
+  font-family: "VT323", "Pixelify Sans", monospace;
+  font-size: clamp(19px, 1.6vw, 25px);
+  letter-spacing: 0.06em;
+  color: #d66b6a;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(232, 128, 126, 0.4);
+  pointer-events: none;
+}
+.scene-hint-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: 92vw;            /* on a very narrow screen it wraps onto two balanced lines */
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  isolation: isolate;
+}
+/* A soft dark pocket behind the words, so lace behind them never makes them hard to read */
+.scene-hint-text::before {
+  content: "";
+  position: absolute;
+  inset: -0.3em -1.3em;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(11, 4, 5, 0.94) 58%, rgba(11, 4, 5, 0) 100%);
+}
+body[data-scene="facedown"]:has(#screen[data-call="ringing"]) .scene-hint--ringing,
+body[data-scene="faceup"] .scene-hint--faceup {
+  opacity: 1;
+  animation: hintBreathe 2.6s ease-in-out infinite;
+}
+@keyframes hintBreathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+
+/* ---------- 10. PHONES (SMALL SCREENS) ---------- */
+@media (max-width: 600px) {
+  :root {
+    --lie-transform: translate3d(0, 1.5vh, 0) rotateX(18deg) rotateZ(-5deg) scale(0.72);
+    --phone-reach: 0.43;
+    --table-tilt: 18deg;
+    --lace-height: 24px;
+    --pix: 3px;
+  }
+  .px--wide { display: none; }
+  .scene-title {
+    left: 50%;
+    translate: -50% 0;
+    text-align: center;
+    top: calc(var(--lace-height) + 14px);
+    white-space: nowrap;
+  }
+  .scene-footer { display: none; }
+}
+
+/* Phones held sideways (very short, wide screens): the phone rests a touch smaller,
+   like it already does on phones held upright, so the hint fits between it and the lace */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root {
+    --lie-transform: translate3d(1.8vw, 0, 0) rotateX(24deg) rotateZ(-6deg) scale(0.72);
+    --phone-reach: 0.42;
+    --lace-height: 24px;
+  }
+}
+
+/* Short laptop windows: keep the title from touching the phone */
+@media (max-height: 640px) and (min-width: 601px) {
+  .scene-title-sub { display: none; }
+}

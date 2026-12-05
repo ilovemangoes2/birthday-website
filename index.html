@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<!--
+  index.html  —  THE SKELETON
+  This file says WHAT is on the page (status bar, clock, apps...).
+  style.css says how it LOOKS. script.js makes it MOVE and fills in live info.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Asks search engines (Google etc.) not to list this page -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+
+  <title>Home</title>
+  <!-- Empty icon, so the browser doesn't show an error about a missing favicon -->
+  <link rel="icon" href="data:,">
+
+  <!-- Font (Inter is a free font close to Samsung's look) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Scene fonts: Pixelify Sans + VT323 (pixel / old-internet), Cormorant Garamond (vintage italic) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Pixelify+Sans:wght@400;500&family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <!-- The romantic table scene and the 3D phone case (loaded after style.css so it can add to it) -->
+  <link rel="stylesheet" href="css/scene.css">
+
+  <!-- Marks that JavaScript is running, so the CSS can safely play the intro animation -->
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+
+<!-- data-scene: facedown → flipping → faceup → lifting → held → lowering → faceup → unflipping → facedown
+     (managed by js/scene.js) -->
+<body data-scene="facedown">
+
+  <!-- Blurred, darkened copy of the wallpaper behind the phone (laptop view only).
+       Switched off by scene.css now that the romantic scene surrounds the phone. -->
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- ===================== THE ROMANTIC SCENE (background) =====================
+       Decorations are drawn by js/scene.js; colours and sizes live in css/scene.css.
+       Look & feel inspired by "roses are red" by itinerae (itinerae.org).
+       No images or code from that layout are used here: everything is drawn from scratch. -->
+  <div class="scene" id="scene" aria-hidden="true">
+    <div class="scene-lace scene-lace--top"></div>
+    <div class="scene-lace scene-lace--bottom"></div>
+    <div class="scene-decor" id="sceneDecor"></div>
+    <div class="scene-title">
+      <div class="scene-title-main" data-scene-text="title"></div>
+      <div class="scene-title-sub" data-scene-text="subtitle"></div>
+    </div>
+    <div class="scene-footer" data-scene-text="footer"></div>
+  </div>
+
+  <!-- Announces each move of the phone to screen readers -->
+  <div class="sr-only" id="sceneStatus" aria-live="polite"></div>
+
+  <!-- ===================== THE TABLE + THE PHONE ===================== -->
+  <div class="desk" id="desk">
+
+    <!-- The tabletop: lace doily + rose petals (stay on the table when the phone is picked up) -->
+    <div class="table" aria-hidden="true">
+      <div class="doily" id="doily"></div>
+      <div class="petals" id="petals"></div>
+    </div>
+
+    <!-- The phone as a physical object: it lies on the table, flips, and gets picked up -->
+    <div class="handset" id="handset">
+      <div class="handset-buzz">
+
+        <!-- Soft shadow on the table under the phone -->
+        <div class="handset-shadow" aria-hidden="true">
+          <span class="shadow-ambient"></span>
+          <span class="shadow-contact"></span>
+        </div>
+
+        <!-- Screen light leaking out from under the phone while it rings -->
+        <div class="handset-glow" aria-hidden="true"></div>
+
+        <!-- Front (the existing Samsung phone) and back (the case) -->
+        <div class="handset-flip" id="handsetFlip">
+
+  <!-- ===================== THE PHONE (front) ===================== -->
+  <main class="phone" id="phone">
+    <div class="screen" id="screen">
+
+      <!-- Wallpaper (photo from config.js, or the built-in gradient) -->
+      <div class="wallpaper" aria-hidden="true"></div>
+
+      <!-- Front camera hole (hidden on real phones, they have their own) -->
+      <div class="punch-hole" aria-hidden="true"></div>
+
+      <!-- ---------- STATUS BAR ---------- -->
+      <header class="status-bar">
+        <div class="status-left">
+          <span class="status-time" data-time></span>
+        </div>
+
+        <div class="status-right">
+          <!-- Wi-Fi -->
+          <svg class="status-icon status-wifi" viewBox="0 0 24 24" aria-label="Wi-Fi">
+            <path fill="currentColor" d="M12 20.6 1.4 8.2a16 16 0 0 1 21.2 0Z"/>
+          </svg>
+
+          <!-- Mobile signal: 4 bars -->
+          <svg class="status-icon status-signal" viewBox="0 0 24 24" aria-label="Signal">
+            <g fill="currentColor">
+              <rect x="2"  y="15" width="3.6" height="6"  rx="1"/>
+              <rect x="7.4" y="11" width="3.6" height="10" rx="1"/>
+              <rect x="12.8" y="7" width="3.6" height="14" rx="1"/>
+              <rect x="18.2" y="3" width="3.6" height="18" rx="1" opacity=".45"/>
+            </g>
+          </svg>
+
+          <!-- Battery: percentage + icon -->
+          <span class="status-battery-text" id="batteryText">82%</span>
+          <svg class="status-icon status-battery" viewBox="0 0 28 14" aria-label="Battery">
+            <rect x=".75" y=".75" width="23.5" height="12.5" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+            <rect id="batteryFill" x="2.6" y="2.6" width="16" height="8.8" rx="2" fill="currentColor"/>
+            <rect x="25.3" y="4.6" width="1.9" height="4.8" rx=".9" fill="currentColor" opacity=".55"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- ---------- HOME SCREEN ---------- -->
+      <section class="home" id="home">
+
+        <!-- Clock widget -->
+        <div class="clock-widget">
+          <div class="clock-row">
+            <span class="clock-time" data-time></span>
+            <span class="clock-ampm" data-ampm></span>
+          </div>
+          <div class="clock-date" data-date></div>
+        </div>
+
+        <!-- Weather widget (filled in by script.js from config.js) -->
+        <div class="weather-widget glass" id="weatherWidget">
+          <div class="weather-info">
+            <div class="weather-city">
+              <svg viewBox="0 0 24 24" class="weather-pin"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+              <span id="weatherCity"></span>
+            </div>
+            <div class="weather-temp" id="weatherTemp"></div>
+            <div class="weather-detail">
+              <span id="weatherCondition"></span>
+              <span class="weather-hilo" id="weatherHiLo"></span>
+            </div>
+          </div>
+          <div class="weather-icon" id="weatherIcon"></div>
+        </div>
+
+        <!-- Pushes the apps down to the bottom, like a real home screen -->
+        <div class="home-spacer"></div>
+
+        <!-- App grid (filled in by script.js from config.js) -->
+        <div class="app-grid" id="appGrid"></div>
+
+        <!-- Home screen page indicator -->
+        <div class="page-dots" aria-hidden="true">
+          <span class="page-dot is-active"></span>
+          <span class="page-dot"></span>
+        </div>
+
+        <!-- Dock (filled in by script.js) -->
+        <nav class="dock app-grid" id="dock"></nav>
+      </section>
+
+      <!-- ===================== STAGE 2: THE CALL ===================== -->
+
+      <!-- Compact incoming-call pill. Tap the body to expand, tap green to answer. -->
+      <div class="call-pill" id="callPill" role="button" tabindex="-1" aria-label="Incoming call. Tap to open.">
+        <div class="call-avatar call-avatar--small" data-caller-avatar></div>
+        <div class="call-pill-text">
+          <span class="call-pill-name" data-caller-name></span>
+          <span class="call-pill-sub">Incoming call</span>
+        </div>
+        <button class="call-round call-round--answer call-pill-answer" id="pillAnswer" type="button" aria-label="Answer" data-no-ring-unlock>
+          <svg viewBox="0 0 24 24" class="icon-phone"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+        </button>
+      </div>
+
+      <!-- Full incoming-call screen (opens when the pill is tapped) -->
+      <section class="call-screen call-incoming" id="callIncoming" aria-hidden="true">
+        <div class="call-bg" aria-hidden="true"></div>
+        <div class="call-incoming-top">
+          <div class="call-label rise" style="--d:0">Incoming call</div>
+          <div class="call-big-name rise" style="--d:1" data-caller-name></div>
+          <div class="call-detail rise" style="--d:2" data-caller-detail></div>
+        </div>
+        <div class="call-avatar call-avatar--large rise" style="--d:3" data-caller-avatar></div>
+        <div class="call-incoming-actions rise" style="--d:4">
+          <button class="call-round call-round--answer call-round--big" id="incomingAnswer" type="button" aria-label="Answer" data-no-ring-unlock>
+            <svg viewBox="0 0 24 24" class="icon-phone"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+          </button>
+          <button class="call-round call-round--decline call-round--big" id="incomingDecline" type="button" aria-label="Decline" data-no-ring-unlock>
+            <svg viewBox="0 0 24 24" class="icon-hangup"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Dark in-call screen (after answering) -->
+      <section class="call-screen call-active" id="callActive" aria-hidden="true">
+        <div class="call-bg call-bg--dark" aria-hidden="true"></div>
+        <div class="call-active-top">
+          <div class="call-big-name rise" style="--d:0" data-caller-name></div>
+          <div class="call-detail rise" style="--d:1" data-caller-detail></div>
+          <div class="call-timer rise" style="--d:2" id="callTimer">00:00</div>
+        </div>
+        <div class="call-avatar call-avatar--large rise" style="--d:3" data-caller-avatar></div>
+
+        <!-- These buttons are just for looks (they give a little press, nothing else) -->
+        <div class="call-controls rise" style="--d:4">
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="#ff5a5a"/></svg></span><span>Record</span></button>
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/></svg></span><span>Video call</span></button>
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7.5 10 9-5 4.5v-18l5 4.5-10 9"/></svg></span><span>Bluetooth</span></button>
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><span>Speaker</span></button>
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span><span>Mute</span></button>
+          <button class="call-control" type="button"><span class="call-control-icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="18" cy="5" r="1.6"/><circle cx="6" cy="11" r="1.6"/><circle cx="12" cy="11" r="1.6"/><circle cx="18" cy="11" r="1.6"/><circle cx="6" cy="17" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="18" cy="17" r="1.6"/><circle cx="12" cy="22" r="1.6"/></svg></span><span>Keypad</span></button>
+        </div>
+
+        <button class="call-round call-round--decline call-round--big call-end rise" style="--d:5" id="endCall" type="button" aria-label="End call">
+          <svg viewBox="0 0 24 24" class="icon-hangup"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+        </button>
+      </section>
+
+      <!-- Fades the phone screen to black during the turn-sideways transition -->
+      <div class="screen-blackout" id="blackout" aria-hidden="true"></div>
+
+      <!-- Gesture bar at the very bottom -->
+      <div class="nav-bar" aria-hidden="true"><span class="nav-handle"></span></div>
+
+    </div>
+  </main>
+
+  <!-- ===================== THE PHONE (back + body) ===================== -->
+          <!-- Back, layer 1: the embossed burgundy satin (assets/images/case-fabric.jpg) -->
+          <div class="phone-back" aria-hidden="true"></div>
+
+          <!-- Back, layer 2: gold embroidery + crystals (assets/images/case-embroidery.webp).
+               A separate layer, so fabric and embroidery can be adjusted independently. -->
+          <div class="case-embroidery" aria-hidden="true"></div>
+
+          <!-- Fine stitched seam just inside the edge of the case (its own raised layer) -->
+          <div class="case-trim" aria-hidden="true"></div>
+
+          <!-- Camera: three raised lenses + flash (built by js/scene.js) -->
+          <div class="case-camera" id="caseCamera" aria-hidden="true"></div>
+
+          <!-- The sides of the phone: metal frame, case edge, buttons (built by js/scene.js) -->
+          <div class="chassis" id="chassis" aria-hidden="true"></div>
+
+        </div><!-- /handset-flip -->
+
+        <!-- Invisible click area over the phone while it lies on the table.
+             Face-down: click = flip it over. Face-up: click = pick it up.
+             (Putting it back down = clicking the background; see js/scene.js) -->
+        <button class="handset-hit" id="handsetHit" type="button" aria-label="Turn the phone over"></button>
+
+      </div><!-- /handset-buzz -->
+    </div><!-- /handset -->
+  </div><!-- /desk -->
+
+  <!-- The little instruction under the phone. Its own layer ABOVE the phone,
+       placed just below the phone and its shadow by js/scene.js. -->
+  <div class="scene-hint" id="sceneHint" aria-hidden="true">
+    <span class="scene-hint-text scene-hint--ringing" data-scene-text="hintWhileRinging"></span>
+    <span class="scene-hint-text scene-hint--faceup" data-scene-text="hintFaceUp"></span>
+  </div>
+
+  <!-- ===================== STAGE 3: THE VIDEO ===================== -->
+  <!-- Covers the whole browser window. Invisible until the montage starts,
+       but the video inside starts playing (sound only) as soon as she answers. -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <video id="callVideo" playsinline preload="auto"></video>
+
+    <!-- Green "call in progress" chip, top-left -->
+    <div class="stage-chip" id="stageChip">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+      <span id="stageTimer">00:00</span>
+    </div>
+
+    <!-- End-call button: appears when she moves the mouse / taps the screen -->
+    <button class="call-round call-round--decline stage-end" id="stageEnd" type="button" aria-label="End call">
+      <svg viewBox="0 0 24 24" class="icon-hangup"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+    </button>
+
+    <!-- Phones only: shown if the screen couldn't be turned sideways automatically -->
+    <div class="rotate-prompt" id="rotatePrompt">
+      <div class="rotate-card">
+        <svg viewBox="0 0 48 48" class="rotate-phone"><rect x="15" y="6" width="18" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="10.5" r="1.2" fill="currentColor"/></svg>
+        <div class="rotate-title">Turn your phone sideways</div>
+        <div class="rotate-sub">for the full picture · tap to dismiss</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts: order matters! settings → drawings → call logic → main script (which starts everything) -->
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/call.js"></script>
+  <script src="js/video.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/scene.js"></script>
+</body>
+</html>
