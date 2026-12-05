@@ -40,16 +40,18 @@ function applyWallpaper() {
   const path = CONFIG.wallpaper;
   if (!path) return;
 
+  // full address based on index.html, so the css/ folder doesn't confuse it
+  const fullPath = new URL(path, document.baseURI).href;
+
   const img = new Image();
   img.onload = () => {
-    document.documentElement.style.setProperty("--wallpaper-image", `url("${path}")`);
+    document.documentElement.style.setProperty("--wallpaper-image", `url("${fullPath}")`);
   };
   img.onerror = () => {
     console.info(`[wallpaper] "${path}" not found, using the built-in gradient instead.`);
   };
-  img.src = path;
+  img.src = fullPath;
 }
-
 
 /* ---------- App icons ---------- */
 

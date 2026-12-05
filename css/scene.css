@@ -52,10 +52,10 @@
   --case-r: calc(var(--phone-height) * 0.068 + var(--case-rim));   /* corner roundness */
   --bump: calc(var(--phone-height) * 0.012);                       /* how far the lenses stick out */
 
-  /* Muted champagne / rose-gold metal */
-  --metal-light: #e3c7a3;
-  --metal-mid: #b48d6e;
-  --metal-dark: #7d5a48;
+  /* Satin black phone frame */
+--metal-light: #242329;
+--metal-mid: #111115;
+--metal-dark: #050507;
 
   /* Pixel-art size: one "pixel" of the little roses/hearts */
   --pix: clamp(3px, 0.3vw, 5px);
@@ -350,15 +350,25 @@ body:not([data-scene="held"]) .handset-flip > .phone::after { display: none; }
   background:
     linear-gradient(rgba(10, 0, 4, var(--shade, 0)), rgba(10, 0, 4, var(--shade, 0))),
     linear-gradient(to right,
-      #f6e6cc 0%,  var(--metal-light) 5%,  var(--metal-mid) 20%,
-      #ead2b0 34%, var(--metal-mid) 46%,   var(--metal-dark) 56%,
-      #2a0d0d 57.5%, #e4c287 59%, #f3dca6 60%, #3a0910 61.5%,
-      #6a1420 68%, #520e19 84%, #2a050b 100%);
+  #242329 0%,
+  var(--metal-light) 5%,
+  var(--metal-mid) 20%,
+  #1c1b20 34%,
+  var(--metal-mid) 46%,
+  var(--metal-dark) 56%,
+  #070609 57.5%,
+  #100b10 59%,
+  #180d13 60%,
+  #1a0910 61.5%,
+  #040303 68%,
+  #130c0d 84%,
+  #2a050b 100%);
 }
 /* Volume + power keys: raised a little off the right-hand wall */
 .wall--button {
-  width: calc(var(--thick) * 0.34);
-  border-radius: 2px;
+  width: calc(var(--thick) * 0.34
+);
+  border-radius: 5px;
   background:
     linear-gradient(rgba(10, 0, 4, var(--shade, 0)), rgba(10, 0, 4, var(--shade, 0))),
     linear-gradient(to right, #f3e1c4, var(--metal-light) 30%, var(--metal-mid) 70%, var(--metal-dark));
