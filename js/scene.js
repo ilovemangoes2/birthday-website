@@ -586,25 +586,7 @@ function pixelSvg(name) {
 
 // Where the little drawings go: [drawing, left %, top %, size, effect, show on phones?]
 // They're kept to the sides so the middle stays clear for the phone.
-const DECOR_LAYOUT = [
-  ["rose",    9, 36, 1.4, "float",   false],
-  ["rose",   87, 62, 1.3, "float",   false],
-  ["rose",   20, 76, 1.0, "",        false],
-  ["rose",   79, 22, 1.0, "",        false],
-  ["heart",  26, 27, 1.0, "",        false],
-  ["heart",  92, 34, 1.0, "float",   true],
-  ["heart",   7, 62, 1.1, "",        true],
-  ["heart",  70, 86, 0.9, "",        false],
-  ["sparkle",15, 50, 1.0, "twinkle", false],
-  ["sparkle",84,  9, 1.0, "twinkle", true],
-  ["sparkle",74, 46, 0.9, "twinkle", false],
-  ["sparkle",31, 88, 1.0, "twinkle", false],
-  ["sparkle", 6, 20, 0.9, "twinkle", true],
-  ["flower",  4, 86, 1.2, "",        true],
-  ["flower", 95, 80, 1.2, "",        true],
-  ["flower", 64,  8, 1.0, "",        false],
-  ["flower", 37, 10, 1.0, "",        false],
-];
+const DECOR_LAYOUT = [];
 
 function renderPixelDecor() {
   const box = document.getElementById("sceneDecor");

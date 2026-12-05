@@ -83,7 +83,7 @@ body {
   pointer-events: none;
   background:
     /* warm lamplight pooling on the table under the phone */
-    radial-gradient(ellipse 50% 58% at 52% 56%, rgba(130, 24, 34, 0.42) 0%, rgba(70, 8, 14, 0.28) 45%, rgba(0, 0, 0, 0) 78%),
+    radial-gradient(ellipse 28% 35% at 52% 56%, rgba(130, 24, 34, 0.12) 0%, rgba(70, 8, 14, 0.06) 45%,rgba(0, 0, 0, 0) 78%),
     /* dark corners */
     radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.65) 100%),
     /* very faint dotted velvet */
@@ -109,6 +109,10 @@ body {
   height: var(--lace-height);
   opacity: 0.6;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='30' viewBox='0 0 48 30'><g fill='none' stroke='%23d98a8f' stroke-width='1'><path d='M0 1.5H48M0 6.5H48'/><circle cx='6' cy='4' r='1'/><circle cx='18' cy='4' r='1'/><circle cx='30' cy='4' r='1'/><circle cx='42' cy='4' r='1'/><path d='M0 9H48'/><path d='M0 9A12 12 0 0 0 24 9A12 12 0 0 0 48 9' fill='%23d98a8f' fill-opacity='.08'/><path d='M3.5 9A8.5 8.5 0 0 0 20.5 9M27.5 9A8.5 8.5 0 0 0 44.5 9'/><circle cx='12' cy='12.5' r='2.4'/><circle cx='36' cy='12.5' r='2.4'/><path d='M12 15.6V18.6M9.8 14.6 7.6 17M14.2 14.6 16.4 17M36 15.6V18.6M33.8 14.6 31.6 17M38.2 14.6 40.4 17'/></g><g fill='%23d98a8f'><circle cx='12' cy='22.4' r='1'/><circle cx='36' cy='22.4' r='1'/><circle cx='24' cy='10.6' r='.8'/><circle cx='0' cy='10.6' r='.8'/><circle cx='48' cy='10.6' r='.8'/></g></svg>") 0 0 / auto 100% repeat-x;
+}
+/* Hide the top and bottom lace borders */
+.scene-lace {
+    display: none !important;
 }
 .scene-lace--top { top: 0; }
 .scene-lace--bottom { bottom: 0; transform: scaleY(-1); }
@@ -201,6 +205,10 @@ body {
   rotate: 14deg;
   opacity: 0.55;
 }
+/* Remove the decorative circular doily */
+.doily {
+    display: none !important;
+}
 .doily svg { width: 100%; height: 100%; display: block; }
 
 .petal {
@@ -208,6 +216,10 @@ body {
   width: calc(var(--phone-height) * 0.05 * var(--s, 1));
   translate: -50% -50%;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+}
+/* Remove decorative rose petals */
+.petal {
+    display: none !important;
 }
 .petal svg { display: block; width: 100%; height: auto; }
 
@@ -556,9 +568,9 @@ body[data-scene="lowering"] .shadow-ambient { animation: shadowAmbientAway var(-
   pointer-events: none;
   transition: opacity 700ms ease;
   box-shadow:
-    0 0 calc(var(--phone-height) * 0.02) calc(var(--phone-height) * 0.006) rgba(255, 232, 238, 0.85),
-    0 calc(var(--phone-height) * 0.025) calc(var(--phone-height) * 0.07) calc(var(--phone-height) * 0.012) rgba(255, 175, 195, 0.55),
-    0 0 calc(var(--phone-height) * 0.18) calc(var(--phone-height) * 0.02) rgba(232, 128, 126, 0.28);
+  0 0 calc(var(--phone-height) * 0.008) calc(var(--phone-height) * 0.0015) rgba(255, 232, 238, 0.45),
+  0 0 calc(var(--phone-height) * 0.025) calc(var(--phone-height) * 0.003) rgba(255, 175, 195, 0.22),
+  0 0 calc(var(--phone-height) * 0.055) calc(var(--phone-height) * 0.005) rgba(232, 50, 65, 0.14);
 }
 
 /* Ringing face-down: the light leaks out around the edges in pulses */
