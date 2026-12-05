@@ -659,12 +659,20 @@ body {
 .call-bg {
   position: absolute;
   inset: -12%;
-  z-index: -1;
+  z-index: 0; /* Above the home screen; the old -1 put it behind the screen layers. */
   background: var(--wallpaper-image) center / cover no-repeat, var(--wallpaper-gradient);
   filter: blur(30px) brightness(0.5) saturate(1.2);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+/* Keep the call UI above its own background layer. */
+.call-screen > :not(.call-bg) {
+  position: relative;
+  z-index: 2;
 }
 .call-bg--dark {
-  filter: blur(40px) brightness(0.16) saturate(1.1);
+  filter: blur(34px) brightness(0.58) saturate(1.05);
 }
 
 /* Content rises in a little after the screen opens */
@@ -719,12 +727,35 @@ body {
 }
 .call-active.is-ended .call-timer { color: var(--call-red); }
 
+/* The in-call controls sit on one frosted dark panel, like the reference UI. */
+.call-active::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 1.1em;
+  right: 1.1em;
+  bottom: 3.15em;
+  height: 16.2em;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.35em;
+  background: rgba(20, 20, 24, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 0.8em 2.2em rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
 .call-controls {
   margin-top: auto;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  row-gap: 1.3em;
+  row-gap: 1.05em;
+}
+.call-active .call-control-icon {
+  width: 3.1em;
+  height: 3.1em;
+  background: rgba(255, 255, 255, 0.09);
 }
 .call-control {
   display: flex;
@@ -750,7 +781,7 @@ body {
 .call-control-icon svg { width: 44%; height: 44%; }
 .call-control:active .call-control-icon { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); }
 
-.call-end { margin-top: 2.2em; flex: none; }
+.call-end { margin: 1.25em 0 0; flex: none; width: 4.1em; height: 4.1em; }
 .call-active.is-ended .call-end { opacity: 0.4; pointer-events: none; }
 
 
